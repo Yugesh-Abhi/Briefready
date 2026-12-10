@@ -178,7 +178,7 @@ const guideSteps = [
   {
     title: 'Deliverables',
     description:
-      'Review suggested outputs and distinguish confirmed requirements from items that still need approval.',
+      'Review suggested outputs and distinguish confirmed requirements from items that still need approval. Try marking a deliverable complete!',
     tab: 'deliverables'
   },
   {
@@ -286,6 +286,10 @@ export default function JudgeDemoPage() {
   const [guideOpen, setGuideOpen] = useState(true);
   const [guideIndex, setGuideIndex] = useState(0);
 
+  // Temporary completion state for the judge demo.
+  // This state is never sent to Supabase or the real dashboard.
+  const [demoCompletion, setDemoCompletion] = useState({});
+
   const project = useMemo(
     () =>
       demoProjects.find((item) => item.id === activeProjectId) ||
@@ -295,8 +299,8 @@ export default function JudgeDemoPage() {
 
   const currentGuide = guideSteps[guideIndex];
 
-  // All data below is generated locally from the sample project.
-  // No Supabase or backend calls are made by the judge demo.
+  // All demo data is generated locally.
+  // No Supabase or backend calls are made by this page.
 
   const analysis = useMemo(
     () => ({
@@ -320,7 +324,8 @@ export default function JudgeDemoPage() {
         id: `${project.id}-missing-${index}`,
         category: 'Missing information',
         summary,
-        detail: 'This information should be confirmed before the project scope is finalised.'
+        detail:
+          'This information should be confirmed before the project scope is finalised.'
       }))
     }),
     [project]
@@ -373,17 +378,31 @@ export default function JudgeDemoPage() {
     [project]
   );
 
+  // Build deliverables from the selected sample project.
+  // Completion values are stored only in temporary React state.
   const demoDeliverables = useMemo(
     () =>
-      project.deliverables.map((item, index) => ({
-        id: `${project.id}-deliverable-${index}`,
-        text: item.title,
-        confirmed: item.status === 'Confirmed',
-        completed: false,
-        supportingPhrase: ''
-      })),
-    [project]
+      project.deliverables.map((item, index) => {
+        const id = `${project.id}-deliverable-${index}`;
+
+        return {
+          id,
+          text: item.title,
+          confirmed: item.status === 'Confirmed',
+          completed: demoCompletion[id] ?? false,
+          supportingPhrase: ''
+        };
+      }),
+    [project, demoCompletion]
   );
+
+  // Toggle a sample deliverable without changing real project data.
+  const handleToggleDemoDeliverable = (id) => {
+    setDemoCompletion((previous) => ({
+      ...previous,
+      [id]: !(previous[id] ?? false)
+    }));
+  };
 
   const vagueTerms = useMemo(
     () => createVagueTerms(project),
@@ -436,7 +455,7 @@ export default function JudgeDemoPage() {
 
           <div className="flex items-center gap-2">
             <span className="hidden text-xs text-slate-500 sm:inline">
-              Sample workspace · Read-only
+              Sample workspace · Interactive demo
             </span>
 
             <Link
@@ -541,7 +560,8 @@ export default function JudgeDemoPage() {
 
             <p className="text-[11px] leading-5 text-slate-400">
               This workspace uses sample data only. No account is created and
-              no real project data is changed.
+              no real project data is changed. Checklist interactions are
+              temporary and reset when the page is refreshed.
             </p>
           </div>
         </aside>
@@ -849,19 +869,21 @@ export default function JudgeDemoPage() {
                         Project deliverables checklist
                       </h3>
                       <p className="mt-1 text-xs leading-5 text-slate-400">
-                        Confirmed requirements, suggestions and unresolved
-                        items are kept distinct in this sample checklist.
+                        Try marking deliverables as complete or incomplete.
+                        Your changes are temporary and will not affect real
+                        project data.
                       </p>
                     </div>
 
                     <DeliverablesChecklist
                       key={`${project.id}-deliverables`}
                       deliverables={demoDeliverables}
-                      onToggle={() => {}}
+                      onToggle={handleToggleDemoDeliverable}
                       onEdit={() => {}}
                       onAdd={() => {}}
                       onRemove={() => {}}
                       readOnly={true}
+                      allowToggleWhenReadOnly={true}
                     />
                   </div>
                 )}

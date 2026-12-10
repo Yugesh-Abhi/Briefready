@@ -19,9 +19,12 @@ export default function DeliverablesChecklist({
   onEdit,
   onAdd,
   onRemove,
-  readOnly = false
+  readOnly = false,
+  allowToggleWhenReadOnly = false
 }) {
   const [newItemText, setNewItemText] = useState('');
+
+  const canToggle = !readOnly || allowToggleWhenReadOnly;
 
   const handleAdd = (e) => {
     e.preventDefault();
@@ -52,16 +55,7 @@ export default function DeliverablesChecklist({
       key={item.id}
       className="group flex items-start gap-3 rounded-xl border border-slate-800/90 bg-[#060913]/80 p-3 transition hover:border-violet-500/30"
     >
-      {/* Completion indicator */}
-      {readOnly ? (
-        <span className="mt-1 shrink-0 text-slate-400">
-          {item.completed ? (
-            <CheckSquare className="h-4.5 w-4.5 text-emerald-400" />
-          ) : (
-            <Square className="h-4.5 w-4.5" />
-          )}
-        </span>
-      ) : (
+      {canToggle ? (
         <button
           type="button"
           onClick={() => onToggle?.(item.id)}
@@ -70,6 +64,7 @@ export default function DeliverablesChecklist({
               ? 'Mark deliverable incomplete'
               : 'Mark deliverable complete'
           }
+          aria-pressed={Boolean(item.completed)}
           className="mt-1 shrink-0 text-slate-400 transition hover:text-violet-300"
         >
           {item.completed ? (
@@ -78,6 +73,14 @@ export default function DeliverablesChecklist({
             <Square className="h-4.5 w-4.5" />
           )}
         </button>
+      ) : (
+        <span className="mt-1 shrink-0 text-slate-400">
+          {item.completed ? (
+            <CheckSquare className="h-4.5 w-4.5 text-emerald-400" />
+          ) : (
+            <Square className="h-4.5 w-4.5" />
+          )}
+        </span>
       )}
 
       <div className="min-w-0 flex-1 space-y-1.5">
@@ -124,7 +127,6 @@ export default function DeliverablesChecklist({
         </div>
       </div>
 
-      {/* Remove button */}
       {!readOnly && (
         <button
           type="button"
@@ -140,8 +142,6 @@ export default function DeliverablesChecklist({
 
   return (
     <div className="animate-fade-in-up rounded-2xl border border-slate-800/90 bg-[#0B1120]/90 p-5 shadow-xl shadow-black/30">
-
-      {/* Header */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-violet-500/30 bg-violet-500/10 text-violet-300">
@@ -157,7 +157,9 @@ export default function DeliverablesChecklist({
               {readOnly && (
                 <span className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/70 px-2 py-0.5 text-[10px] font-medium text-slate-300">
                   <Lock className="h-3 w-3" />
-                  Read-only demo
+                  {allowToggleWhenReadOnly
+                    ? 'Interactive demo'
+                    : 'Read-only demo'}
                 </span>
               )}
             </div>
@@ -174,12 +176,10 @@ export default function DeliverablesChecklist({
         />
       </div>
 
-      {/* Confirmed Deliverables */}
       <section className="mb-6">
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ClipboardList className="h-4 w-4 text-emerald-400" />
-
             <h3 className="text-sm font-semibold text-slate-100">
               Confirmed Deliverables
             </h3>
@@ -203,12 +203,10 @@ export default function DeliverablesChecklist({
         )}
       </section>
 
-      {/* Pending Confirmation */}
       <section className="mb-5">
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-amber-400" />
-
             <h3 className="text-sm font-semibold text-slate-100">
               Pending Confirmation
             </h3>
@@ -232,12 +230,13 @@ export default function DeliverablesChecklist({
         )}
       </section>
 
-      {/* Add Deliverable */}
       {readOnly ? (
         <div className="flex items-center gap-2 border-t border-slate-800/80 pt-4 text-xs text-slate-500">
           <Lock className="h-3.5 w-3.5 shrink-0" />
           <span>
-            This sample checklist is locked. Changes are disabled in the judge demo.
+            {allowToggleWhenReadOnly
+              ? 'You can update completion status. Changes are temporary and will not affect real projects.'
+              : 'This sample checklist is locked. Changes are disabled in the judge demo.'}
           </span>
         </div>
       ) : (
