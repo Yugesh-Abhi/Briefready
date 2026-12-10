@@ -19,7 +19,7 @@ import SignUpPage from './pages/SignUpPage.jsx';
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
-import JudgeDemoPage from './pages/judgeDemoPage.jsx';
+import JudgeDemoPage from './pages/JudgeDemoPage.jsx';
 
 function AuthenticatedRoutes() {
   return (
@@ -94,3 +94,4 @@ export default function App() {
     </BrowserRouter>
   );
 }
+
