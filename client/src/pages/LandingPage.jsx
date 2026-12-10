@@ -454,7 +454,7 @@ export default function LandingPage() {
         .aurora-glow {
           position: absolute;
           border-radius: 9999px;
-          filter: blur(100px);
+          filter: blur(65px);
           will-change: transform;
         }
 
@@ -464,7 +464,7 @@ export default function LandingPage() {
           top: 5%;
           left: 12%;
           background: rgba(103, 58, 220, 0.27);
-          animation: glow-drift-one 18s ease-in-out infinite alternate;
+          animation: glow-drift-one 30s ease-in-out infinite alternate;
         }
 
         .aurora-glow-two {
@@ -473,7 +473,7 @@ export default function LandingPage() {
           top: 24%;
           right: -12%;
           background: rgba(34, 91, 220, 0.22);
-          animation: glow-drift-two 22s ease-in-out infinite alternate;
+          animation: glow-drift-two 34s ease-in-out infinite alternate;
         }
 
         .aurora-glow-three {
@@ -482,7 +482,7 @@ export default function LandingPage() {
           bottom: -12%;
           left: 30%;
           background: rgba(126, 47, 220, 0.21);
-          animation: glow-drift-one 24s ease-in-out infinite alternate-reverse;
+          animation: glow-drift-one 36s ease-in-out infinite alternate-reverse;
         }
 
         /* Flowing aurora waves */
@@ -492,10 +492,9 @@ export default function LandingPage() {
           height: 260px;
           left: 10%;
           border-radius: 50%;
-          filter: blur(55px);
-          opacity: 0.29;
+          filter: blur(35px);
+          opacity: 0.22;
           transform: rotate(-18deg);
-          mix-blend-mode: screen;
           will-change: transform;
         }
 
@@ -540,8 +539,7 @@ export default function LandingPage() {
         }
 
         .aurora-network {
-          opacity: 0.52;
-          animation: network-glow 8s ease-in-out infinite alternate;
+          opacity: 0.35;
         }
 
         /* Original particles */
@@ -701,11 +699,7 @@ export default function LandingPage() {
 
         /* Noise texture */
         .aurora-noise {
-          position: absolute;
-          inset: 0;
-          opacity: 0.12;
-          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
-          pointer-events: none;
+          display: none;
         }
 
         /* Glass effects */
@@ -715,8 +709,8 @@ export default function LandingPage() {
             rgba(21, 23, 42, 0.88),
             rgba(12, 14, 26, 0.82)
           );
-          backdrop-filter: blur(24px);
-          -webkit-backdrop-filter: blur(24px);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
           box-shadow:
             0 25px 80px rgba(0, 0, 0, 0.38),
             inset 0 1px 0 rgba(255, 255, 255, 0.05);
@@ -724,8 +718,8 @@ export default function LandingPage() {
 
         .nav-glass {
           background: rgba(9, 10, 20, 0.58);
-          backdrop-filter: blur(22px);
-          -webkit-backdrop-filter: blur(22px);
+          backdrop-filter: blur(10px);
+          -webkit-backdrop-filter: blur(10px);
         }
 
         .section-glass-card {
@@ -734,8 +728,8 @@ export default function LandingPage() {
             rgba(21, 23, 42, 0.78),
             rgba(14, 16, 29, 0.72)
           );
-          backdrop-filter: blur(16px);
-          -webkit-backdrop-filter: blur(16px);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
         }
 
         /* Entrance animations */
@@ -855,7 +849,7 @@ export default function LandingPage() {
         @media (max-width: 640px) {
           .aurora-wave {
             width: 120%;
-            filter: blur(65px);
+            filter: blur(45px);
           }
 
           .aurora-network {

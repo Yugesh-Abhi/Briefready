@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Eye, EyeOff, KeyRound, Loader2, Mail, User } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, KeyRound, Loader2, Mail, User, Eye as DemoEye } from 'lucide-react';
 import PublicNavbar from '../components/PublicNavbar.jsx';
 import SupabaseConfigBanner from '../components/SupabaseConfigBanner.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -167,6 +167,25 @@ export default function SignUpPage() {
               )}
             </button>
           </form>
+
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-slate-800" />
+            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">or</span>
+            <div className="h-px flex-1 bg-slate-800" />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => navigate('/demo')}
+            className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border border-violet-500/40 bg-violet-500/10 px-4 py-3 text-sm font-semibold text-violet-200 transition hover:border-violet-400/70 hover:bg-violet-500/15"
+          >
+            <DemoEye className="h-4 w-4" />
+            Explore Demo Account
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </button>
+          <p className="mt-2 text-center text-[11px] text-slate-500">
+            For judges and visitors · No email or password required
+          </p>
 
           <p className="mt-6 border-t border-slate-800/80 pt-5 text-center text-xs text-slate-400">
             Already have an account?{' '}

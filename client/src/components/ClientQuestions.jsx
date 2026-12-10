@@ -6,7 +6,8 @@ import {
   Save,
   CheckCircle2,
   Clock,
-  Loader2
+  Loader2,
+  Lock
 } from 'lucide-react';
 
 import CopyButton from './CopyButton.jsx';
@@ -20,7 +21,8 @@ const PRIORITY_STYLES = {
 
 export default function ClientQuestions({
   questions = [],
-  onSaveAnswer
+  onSaveAnswer,
+  readOnly = false
 }) {
   const [priorityFilter, setPriorityFilter] = useState('All');
   const [answerDrafts, setAnswerDrafts] = useState({});
@@ -55,6 +57,8 @@ export default function ClientQuestions({
   ).length;
 
   const handleDraftChange = (questionId, value) => {
+    if (readOnly) return;
+
     setAnswerDrafts((previous) => ({
       ...previous,
       [questionId]: value
@@ -62,6 +66,8 @@ export default function ClientQuestions({
   };
 
   const handleSaveAnswer = async (questionId) => {
+    if (readOnly) return;
+
     if (!onSaveAnswer) {
       setSaveError('Answer saving is not connected yet.');
       return;
@@ -92,12 +98,23 @@ export default function ClientQuestions({
           </div>
 
           <div>
-            <h2 className="text-sm font-semibold text-white sm:text-base">
-              Prioritised Client Questions
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-semibold text-white sm:text-base">
+                Prioritised Client Questions
+              </h2>
+
+              {readOnly && (
+                <span className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/70 px-2 py-0.5 text-[10px] font-medium text-slate-300">
+                  <Lock className="h-3 w-3" />
+                  Read-only demo
+                </span>
+              )}
+            </div>
 
             <p className="text-xs text-slate-400">
-              Record client responses before finalising project requirements.
+              {readOnly
+                ? 'Explore example client questions and their sample responses.'
+                : 'Record client responses before finalising project requirements.'}
             </p>
           </div>
         </div>
@@ -150,8 +167,8 @@ export default function ClientQuestions({
         ))}
       </div>
 
-      {/* Save error */}
-      {saveError && (
+      {/* Save error: only relevant in editable mode */}
+      {!readOnly && saveError && (
         <div className="mb-4 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
           {saveError}
         </div>
@@ -259,7 +276,7 @@ export default function ClientQuestions({
                   )}
                 </div>
 
-                {/* Client answer input */}
+                {/* Client answer */}
                 <div className="mt-3">
                   <label
                     htmlFor={`answer-${item.id}`}
@@ -271,40 +288,52 @@ export default function ClientQuestions({
                   <textarea
                     id={`answer-${item.id}`}
                     value={draft}
+                    readOnly={readOnly}
                     onChange={(e) =>
                       handleDraftChange(item.id, e.target.value)
                     }
                     placeholder="Enter the response received from the client..."
                     rows={3}
-                    className="w-full resize-y rounded-xl border border-slate-700/80 bg-[#0B1120] px-3 py-2.5 text-sm text-slate-200 outline-none transition placeholder:text-slate-600 focus:border-violet-500/60 focus:ring-1 focus:ring-violet-500/30"
+                    className={`w-full resize-y rounded-xl border px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-600 ${
+                      readOnly
+                        ? 'cursor-default border-slate-800 bg-slate-900/60 text-slate-300'
+                        : 'border-slate-700/80 bg-[#0B1120] text-slate-200 focus:border-violet-500/60 focus:ring-1 focus:ring-violet-500/30'
+                    }`}
                   />
 
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-[10px] text-slate-500">
-                      {hasAnswer && !hasChanges
-                        ? 'Your saved answer is up to date.'
-                        : 'Save the response to store it in your project.'}
+                  {readOnly ? (
+                    <p className="mt-2 inline-flex items-center gap-1.5 text-[10px] text-slate-500">
+                      <Lock className="h-3 w-3" />
+                      Illustrative sample response — editing is disabled.
                     </p>
+                  ) : (
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-[10px] text-slate-500">
+                        {hasAnswer && !hasChanges
+                          ? 'Your saved answer is up to date.'
+                          : 'Save the response to store it in your project.'}
+                      </p>
 
-                    <button
-                      type="button"
-                      onClick={() => handleSaveAnswer(item.id)}
-                      disabled={!hasChanges || isSaving || savingId !== null}
-                      className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      {isSaving ? (
-                        <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          Saving...
-                        </>
-                      ) : (
-                        <>
-                          <Save className="h-3.5 w-3.5" />
-                          {hasAnswer ? 'Update Answer' : 'Save Answer'}
-                        </>
-                      )}
-                    </button>
-                  </div>
+                      <button
+                        type="button"
+                        onClick={() => handleSaveAnswer(item.id)}
+                        disabled={!hasChanges || isSaving || savingId !== null}
+                        className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        {isSaving ? (
+                          <>
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            Saving...
+                          </>
+                        ) : (
+                          <>
+                            <Save className="h-3.5 w-3.5" />
+                            {hasAnswer ? 'Update Answer' : 'Save Answer'}
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  )}
                 </div>
               </li>
             );
